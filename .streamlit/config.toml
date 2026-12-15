@@ -1,0 +1,22 @@
+[server]
+address = "127.0.0.1"      # reachable from this machine only
+port = 8501
+headless = true
+maxUploadSize = 50
+fileWatcherType = "none"   # saves memory; restart the app after code changes
+
+[browser]
+gatherUsageStats = false   # no Streamlit telemetry
+serverAddress = "localhost"
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "dark"
+primaryColor = "#6366F1"
+backgroundColor = "#0B1020"
+secondaryBackgroundColor = "#111827"
+textColor = "#E5E7EB"
+borderColor = "#232C42"
+baseRadius = "10px"
