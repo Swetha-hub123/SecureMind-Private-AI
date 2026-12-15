@@ -1,11 +1,24 @@
+# Python
 .venv/
 venv/
 __pycache__/
 *.py[cod]
+
+# Secrets
 .env
 .env.*
 !.env.example
 .streamlit/secrets.toml
+*.pem
+*.key
+
+# Private documents and the local index
 data/
+*.npz
+*.pdf
+!sample_docs/northwind-security-policy.pdf
+
+# Downloaded models
 models/
-sample_docs/resume.pdf
+*.safetensors
+*.gguf
