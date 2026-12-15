@@ -1,4 +1,11 @@
 .venv/
+venv/
 __pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
 data/
 models/
+sample_docs/resume.pdf

@@ -77,3 +77,4 @@ button:focus-visible{outline:2px solid var(--accent-text)!important;outline-offs
 .sm-row p{grid-column:1/-1;margin:0;font-size:.86rem;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
 @media (max-width:640px){[data-testid="stMainBlockContainer"]{padding:3.25rem 1rem 2rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+[data-testid="stElementContainer"]:has(.sm-user){display:none}

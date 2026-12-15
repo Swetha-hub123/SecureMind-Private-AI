@@ -10,17 +10,15 @@ from securemind.config import DATA_FILE, EMBED_DIR, LLM_MODEL, OLLAMA_URL
 from securemind.documents import DocumentError
 from securemind.store import KnowledgeBase
 
-st.set_page_config(page_title="SecureMind", page_icon=":material/shield_lock:",
+# A local file: Streamlit loads emoji and Material page icons from remote servers.
+SHIELD = Path(__file__).parent / "securemind" / "shield.svg"
+st.set_page_config(page_title="SecureMind", page_icon=str(SHIELD),
                    layout="centered", initial_sidebar_state="expanded")
 CSS = (Path(__file__).parent / "securemind" / "style.css").read_text(encoding="utf-8")
 st.html(f"<style>{CSS}</style>")
 
-SHIELD = """<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
-<rect width="38" height="38" rx="10" fill="#6366F1"/>
-<path d="M19 8l9 3.4v6.9c0 5.6-3.7 9.9-9 11.7-5.3-1.8-9-6.1-9-11.7v-6.9L19 8z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
-<path d="M15 19l3 3 5.5-5.8" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>"""
 # st.html strips inline SVG, so the logo is embedded as an image
-LOGO = f'<img width="38" height="38" alt="" src="data:image/svg+xml;base64,{b64encode(SHIELD.encode()).decode()}">'
+LOGO = f'<img width="38" height="38" alt="" src="data:image/svg+xml;base64,{b64encode(SHIELD.read_bytes()).decode()}">'
 PAGES = {"Assistant": ":material/chat:", "Documents": ":material/description:",
          "Privacy": ":material/verified_user:"}
 SUGGESTIONS = ["Summarize this document", "What are the key points?",
@@ -58,6 +56,8 @@ def plural(n: int, word: str) -> str:
 
 
 def file_size(n: int) -> str:
+    if n >= 1e9:
+        return f"{n / 1e9:.1f} GB"
     return f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{max(1, round(n / 1e3))} KB"
 
 
@@ -158,7 +158,7 @@ def answer(question: str, doc_id: str | None):
         message = {"role": "assistant", "content": text, "sources": hits,
                    "seconds": stats.get("seconds")}
         state.messages.append(message)
-        show_sources(message)
+    st.rerun()  # redraw with sources and the New chat button
 
 
 def assistant_page(status: dict):
@@ -177,8 +177,9 @@ def assistant_page(status: dict):
         uploader()
         return
 
-    names = {None: "All documents", **{d["id"]: d["name"] for d in kb.docs}}
+    names = {"all": "All documents", **{d["id"]: d["name"] for d in kb.docs}}
     doc_id = st.selectbox("Search in", list(names), format_func=names.get, key="scope")
+    doc_id = None if doc_id == "all" else doc_id
 
     for message in state.messages:
         user = message["role"] == "user"
